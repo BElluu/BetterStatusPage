@@ -251,6 +251,19 @@ The components on the public page, grouped as they are there.
 - Component `status`: `operational`, `degraded_performance`, `partial_outage`, `major_outage`, `under_maintenance`.
 - A component's `id` is the same number used in webhook payloads and subscription scopes. Groups have string ids (`group:<layout id>`). A group is `partial_outage` when some children are down, `major_outage` when all are.
 
+### ```GET /api/v1/public/badge.svg```
+
+> [!WARNING]
+> **Not released yet.** Badges are only in the `main` branch; build the image yourself from it (see [Deployment](deployment.md)).
+
+A small SVG badge with the overall page status (`operational`, `issues` or `maintenance`), for a README, a documentation site or a customer's intranet. `GET /api/v1/public/components/:id/badge.svg` does the same for one component or group of the public page, named by the `id` of [`components.json`](#get-apiv1publiccomponentsjson) (a group id such as `group:core` must be URL-encoded). An unknown id, or a monitor that is not on the page, answers `404`.
+
+```html
+<img src="https://status.example.com/api/v1/public/badge.svg" alt="Service status">
+```
+
+Badges follow the same switch, caching and rate limit as the JSON endpoints, and stop working on a [private page](private-status-page.md).
+
 ## API reference
 
 Public (`/api/v1/public/subscriptions`):

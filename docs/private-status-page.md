@@ -48,7 +48,7 @@ Feed readers, Slack and scripts cannot sign in, so these stop working while the 
 
 - the RSS and Atom feeds (`/api/v1/public/incidents.rss`, `incidents.atom`)
 - the Slack feed (`/api/v1/public/slack.rss`)
-- the status API (`summary.json`, `components.json`)
+- the status API (`summary.json`, `components.json`) and the status badges (`badge.svg`)
 
 They answer `404`, the subscribe dialog no longer offers them, and **Subscribers** shows why. They come back when the page is made public again.
 
