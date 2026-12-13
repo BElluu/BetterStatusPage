@@ -12,6 +12,7 @@ import { incidentImpactStatus, type IncidentImpact } from '@bsp/shared'
 import { PUBLIC_API_RATE_LIMIT } from '../config/rateLimits.js'
 import { feedMethodAvailable } from '../services/subscriptions.js'
 import { requestBase } from '../services/requestBase.js'
+import { statusBadge } from '../services/statusBadge.js'
 
 const SEVERITY: Record<Exclude<ApiComponentStatus, 'under_maintenance'>, number> = {
   operational: 0,
@@ -172,6 +173,31 @@ export async function statusApiRoutes(app: FastifyInstance) {
     const state = await loadState(requestBase(req, reply))
     apiHeaders(reply)
     return { components: state.components }
+  })
+
+  const sendBadge = (reply: FastifyReply, name: string, status: ApiPageStatus | ApiComponentStatus) =>
+    apiHeaders(reply).type('image/svg+xml; charset=utf-8').send(statusBadge(name, status))
+
+  app.get('/badge.svg', route, async (req, reply) => {
+    if (!await feedMethodAvailable('api')) return reply.code(404).send({ error: 'Not found' })
+    const state = await loadState(requestBase(req, reply))
+    return sendBadge(reply, 'status', state.pageStatus)
+  })
+
+  app.get<{ Params: { id: string } }>('/components/:id/badge.svg', route, async (req, reply) => {
+    if (!await feedMethodAvailable('api')) return reply.code(404).send({ error: 'Not found' })
+    const state = await loadState(requestBase(req, reply))
+    const find = (list: ApiComponent[]): ApiComponent | undefined => {
+      for (const component of list) {
+        if (String(component.id) === req.params.id) return component
+        const inner = find(component.children)
+        if (inner) return inner
+      }
+      return undefined
+    }
+    const component = find(state.components)
+    if (!component) return reply.code(404).send({ error: 'Not found' })
+    return sendBadge(reply, component.name, component.status)
   })
 }
 

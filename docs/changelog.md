@@ -7,6 +7,7 @@ The project follows [Semantic Versioning](https://semver.org/); while it is belo
 
 ### Added
 
+- **Status badges**: `/api/v1/public/badge.svg` is an SVG badge with the status of the whole page, and `/api/v1/public/components/:id/badge.svg` one with the status of a component or group, to put in a README or on another site with an `<img>` tag. They follow the status API's switch, cache and rate limit. See [Subscriptions](subscriptions.md#get-apiv1publicbadgesvg).
 - **Monitor groups**: a monitor can be put in a **group** (a name of up to 60 characters, set in the monitor form, in the API as `group`, in configuration files and through MCP). The Monitors page lists the monitors in collapsible sections, one per group, with the ungrouped ones last. See [Monitors](monitors.md#groups). ([#165](https://github.com/BElluu/BetterStatusPage/issues/165))
 
 ## [0.8.3] - 2026-11-08

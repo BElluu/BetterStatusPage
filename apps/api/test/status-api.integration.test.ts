@@ -121,6 +121,25 @@ describe('public status API', () => {
     assert.doesNotMatch(response.body, /Internal DB/)
   })
 
+  it('serves SVG badges for the page and for public components only', async () => {
+    const page = await app.inject({ url: '/api/v1/public/badge.svg' })
+    assert.equal(page.statusCode, 200)
+    assert.match(String(page.headers['content-type']), /^image\/svg\+xml/)
+    assert.equal(page.headers['access-control-allow-origin'], '*')
+    assert.match(page.body, /aria-label="status: issues"/)
+
+    const api = await app.inject({ url: `/api/v1/public/components/${ids['API']}/badge.svg` })
+    assert.match(api.body, /aria-label="API: degraded"/)
+    const group = await app.inject({ url: `/api/v1/public/components/${encodeURIComponent('group:core')}/badge.svg` })
+    assert.match(group.body, /aria-label="Core: partial outage"/)
+    const nested = await app.inject({ url: `/api/v1/public/components/${ids['Search']}/badge.svg` })
+    assert.match(nested.body, /Search: major outage/)
+
+    // A monitor that is not on the page, and an unknown id, look the same: not found.
+    assert.equal((await app.inject({ url: `/api/v1/public/components/${ids['Internal DB']}/badge.svg` })).statusCode, 404)
+    assert.equal((await app.inject({ url: '/api/v1/public/components/999999/badge.svg' })).statusCode, 404)
+  })
+
   it('keys the cache on the host when links come from the request', async () => {
     const configured = await app.inject({ url: '/api/v1/public/summary.json' })
     assert.equal(configured.headers['vary'], undefined)
@@ -140,5 +159,7 @@ describe('public status API', () => {
     await saveSubscriptionSettings(normalizeSubscriptionSettings({ apiEnabled: false }, await getSubscriptionSettings()))
     assert.equal((await app.inject({ url: '/api/v1/public/summary.json' })).statusCode, 404)
     assert.equal((await app.inject({ url: '/api/v1/public/components.json' })).statusCode, 404)
+    assert.equal((await app.inject({ url: '/api/v1/public/badge.svg' })).statusCode, 404)
+    assert.equal((await app.inject({ url: `/api/v1/public/components/${ids['API']}/badge.svg` })).statusCode, 404)
   })
 })
