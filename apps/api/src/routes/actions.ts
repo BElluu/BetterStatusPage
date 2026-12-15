@@ -224,7 +224,7 @@ export async function actionRoutes(app: FastifyInstance) {
   for (const decision of ['approve', 'reject'] as const) {
     app.post<{ Params: { id: string } }>(`/runs/:id/${decision}`, async (req, reply) => {
       const identity = requestIdentity(req)
-      if (identity.apiToken) return reply.code(403).send({ error: 'Runs can only be approved or rejected in the admin panel, not with an API token' })
+      if (identity.apiToken) return reply.code(403).send({ error: 'Runs can only be approved or rejected in the admin panel, not with a token' })
       const id = Number(req.params.id)
       const existing = (await db.select().from(actionRuns).where(eq(actionRuns.id, id)))[0]
       if (!existing) return reply.code(404).send({ error: 'Run not found' })

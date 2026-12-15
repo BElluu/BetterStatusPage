@@ -26,5 +26,5 @@ const SSO_SECTIONS: readonly SsoSectionEntry[] = [
 
 /** The users page with the roles of this product, who may view a private status page, and who gets an account on a first single sign-on. */
 export default function Users() {
-  return <UsersPage roles={ROLES} roleRank={ROLE_RANK} defaultRole="branding" actions={ACTIONS} ssoSections={SSO_SECTIONS} />
+  return <UsersPage roles={ROLES} roleRank={ROLE_RANK} defaultRole="branding" actions={ACTIONS} ssoSections={SSO_SECTIONS} personalTokens />
 }

@@ -48,7 +48,7 @@ before(async () => {
   await db.insert(authSessions).values({ id: 'session-admin', userId: user!.id, csrfTokenHash: 'unused', createdAt: now, lastSeenAt: now, expiresAt: now + 60_000 })
   admin = { authorization: `Bearer ${app.jwt.sign({ userId: user!.id, email: user!.email, role: 'admin', sessionId: 'session-admin' })}` }
   for (const role of ['operator', 'branding'] as const) {
-    const [other] = await db.insert(users).values({ email: `${role}@example.test`, passwordHash: 'unused', role, createdAt: now }).returning()
+    const [other] = await db.insert(users).values({ email: `${role}@example.test`, passwordHash: await bcrypt.hash(PASSWORD, 4), role, createdAt: now }).returning()
     await db.insert(authSessions).values({ id: `session-${role}`, userId: other!.id, csrfTokenHash: 'unused', createdAt: now, lastSeenAt: now, expiresAt: now + 60_000 })
     sessionOf[role] = { authorization: `Bearer ${app.jwt.sign({ userId: other!.id, email: other!.email, role, sessionId: `session-${role}` })}` }
   }
@@ -69,8 +69,14 @@ async function setMcp(enabled: boolean, allowChanges: boolean) {
   await db.insert(mcpSettings).values({ id: 1, ...values }).onConflictDoUpdate({ target: mcpSettings.id, set: values })
 }
 
+/** A personal access token of the administrator, the only kind MCP accepts. */
 async function tokenWith(...scopes: string[]): Promise<string> {
-  const response = await app.inject({ method: 'POST', url: '/api/v1/admin/api-tokens', headers: admin, payload: { name: 'Agent', scopes, currentPassword: PASSWORD } })
+  return personalTokenOf(admin, 'Agent', scopes)
+}
+
+async function personalTokenOf(who: { authorization: string }, name: string, scopes: string[]): Promise<string> {
+  const response = await app.inject({ method: 'POST', url: '/api/v1/admin/personal-tokens', headers: who, payload: { name, scopes, currentPassword: PASSWORD } })
+  assert.equal(response.statusCode, 200, response.body)
   return (response.json() as { token: string }).token
 }
 
@@ -123,9 +129,30 @@ describe('who may use the endpoint', () => {
 
   it('refuses a token that was revoked or has expired', async () => {
     const token = await tokenWith('monitors:read')
-    const list = (await app.inject({ url: '/api/v1/admin/api-tokens', headers: admin })).json() as Array<{ id: number }>
-    for (const each of list) await app.inject({ method: 'DELETE', url: `/api/v1/admin/api-tokens/${each.id}`, headers: admin })
+    const list = (await app.inject({ url: '/api/v1/admin/personal-tokens', headers: admin })).json() as Array<{ id: number }>
+    for (const each of list) await app.inject({ method: 'DELETE', url: `/api/v1/admin/personal-tokens/${each.id}`, headers: admin })
     assert.equal((await rpc(token, 'tools/list')).statusCode, 401)
+  })
+
+  it('refuses an API token and says that only a personal access token is accepted', async () => {
+    const created = await app.inject({ method: 'POST', url: '/api/v1/admin/api-tokens', headers: admin, payload: { name: 'Integration', scopes: ['monitors:read'], currentPassword: PASSWORD } })
+    const response = await rpc((created.json() as { token: string }).token, 'tools/list')
+    assert.equal(response.statusCode, 401)
+    assert.match((response.json() as { error: string }).error, /only personal access tokens/)
+  })
+
+  it('stops a token the moment its user loses the role that gave it the permission', async () => {
+    const [operator] = await db.select().from(users).where(eq(users.email, 'operator@example.test'))
+    const token = await personalTokenOf(sessionOf['operator']!, 'Ops agent', ['monitors:read', 'incidents:read'])
+    assert.ok((await toolNames(token)).includes('list_incidents'))
+    await db.update(users).set({ role: 'branding' }).where(eq(users.id, operator!.id))
+    try {
+      assert.ok(!(await rpc(token, 'tools/list')).body.includes('list_incidents'))
+      const direct = await app.inject({ url: '/api/v1/admin/incidents', headers: { authorization: `Bearer ${token}` } })
+      assert.equal(direct.statusCode, 403)
+    } finally {
+      await db.update(users).set({ role: 'operator' }).where(eq(users.id, operator!.id))
+    }
   })
 
   it('refuses a request from a web page, and one for another host when the public URL is known', async () => {
@@ -279,7 +306,8 @@ describe('changing things', () => {
 
     const entry = (await db.select().from(auditLog)).find((row) => row.entityType === 'incident' && row.entityName === 'Database slow')!
     assert.equal(entry.action, 'create')
-    assert.equal(entry.userEmail, 'token: Agent')
+    assert.equal(entry.userEmail, 'admin@example.test')
+    assert.match(entry.via ?? '', /^personal token "Agent" \(#\d+\)$/)
   })
 
   it('needs an explicit notifySubscribers, posts updates, publishes and resolves', async () => {
@@ -293,7 +321,7 @@ describe('changing things', () => {
     assert.ok(!(await call(token, 'incident_post_update', { id, body: 'Fixed', status: 'resolved', notifySubscribers: false })).isError)
     const after = (await db.select().from(incidents)).find((incident) => incident.id === id)!
     assert.deepEqual([after.draft, after.status], [0, 'resolved'])
-    assert.ok((await db.select().from(auditLog)).some((row) => row.entityType === 'incident' && row.userEmail === 'token: Agent' && row.action === 'update'))
+    assert.ok((await db.select().from(auditLog)).some((row) => row.entityType === 'incident' && row.userEmail === 'admin@example.test' && row.action === 'update'))
   })
 
   it('schedules a window for named monitors only, with times that carry an offset', async () => {
@@ -306,7 +334,7 @@ describe('changing things', () => {
     assert.ok(!(await call(token, 'maintenance_create', args)).isError)
     const window = (await db.select().from(maintenanceWindows)).find((row) => row.name === 'Upgrade')!
     assert.equal(window.startsAt, Date.parse('2030-01-01T21:00:00Z'))
-    assert.ok((await db.select().from(auditLog)).some((row) => row.entityType === 'maintenance' && row.userEmail === 'token: Agent'))
+    assert.ok((await db.select().from(auditLog)).some((row) => row.entityType === 'maintenance' && row.userEmail === 'admin@example.test'))
   })
 
   it('applies monitor YAML only after it was validated, and only monitors', async () => {
@@ -376,7 +404,7 @@ describe('changing things', () => {
     assert.equal((await call(token, 'monitor_update', { id: created.id, config: { port: 6380 } })).isError, true)
 
     const entry = (await db.select().from(auditLog)).find((row) => row.entityType === 'monitor' && row.entityName === 'Cache XYZ' && row.action === 'update')!
-    assert.equal(entry.userEmail, 'token: Agent')
+    assert.equal(entry.userEmail, 'admin@example.test')
     assert.equal((await call(token, 'monitor_update', { id: created.id })).isError, true, 'nothing to change')
     assert.equal((await call(token, 'monitor_update', { id: created.id, intervalSecs: 1 })).isError, true, 'the API range applies')
   })
@@ -424,7 +452,7 @@ describe('changing things', () => {
 
     // The audit log names the token, as for every other change.
     const entry = (await db.select().from(auditLog)).find((row) => row.entityType === 'incident' && row.entityName === 'Typos' && /Second/.test(row.diff ?? ''))
-    assert.equal(entry?.userEmail, 'token: Agent')
+    assert.equal(entry?.userEmail, 'admin@example.test')
   })
 
   it('refuses an empty text, an update of another incident and an unknown update', async () => {
@@ -472,7 +500,7 @@ describe('changing things', () => {
     const created = parsed(await call(token, 'monitor_create', { name: 'Fresh', type: 'ping', intervalSecs: 120, config: { host: 'fresh.example.test', mode: 'tcp', port: 443 } })) as { id: number }
     const stored = (await db.select().from(monitors)).find((row) => row.id === created.id)!
     assert.deepEqual([stored.name, stored.type, stored.intervalSecs], ['Fresh', 'ping', 120])
-    assert.ok((await db.select().from(auditLog)).some((row) => row.entityType === 'monitor' && row.entityName === 'Fresh' && row.action === 'create' && row.userEmail === 'token: Agent'))
+    assert.ok((await db.select().from(auditLog)).some((row) => row.entityType === 'monitor' && row.entityName === 'Fresh' && row.action === 'create' && row.userEmail === 'admin@example.test'))
 
     const heartbeat = await call(token, 'monitor_create', { name: 'Job', type: 'webhook', config: {} })
     const text = heartbeat.content[0]!.text

@@ -1,6 +1,9 @@
 # MCP server for AI agents
 
-BetterStatusPage can answer an AI agent such as Claude Code through the [Model Context Protocol](https://modelcontextprotocol.io). Connect the agent to `/mcp` and ask it things like *"what is down right now?"*, *"why did the payments monitor flap last night?"* or *"were the alerts for that outage delivered?"*. It reads the same data as the admin console, and only what the API token you give it may read.
+> [!WARNING]
+> **Not released yet.** MCP now accepts only [personal access tokens](api.md#personal-access-tokens), which belong to a user; API tokens no longer work here. To use it, build the image yourself from the `main` branch (see [Deployment](deployment.md)).
+
+BetterStatusPage can answer an AI agent such as Claude Code through the [Model Context Protocol](https://modelcontextprotocol.io). Connect the agent to `/mcp` and ask it things like *"what is down right now?"*, *"why did the payments monitor flap last night?"* or *"were the alerts for that outage delivered?"*. It reads the same data as the admin console, and only what the [personal access token](api.md#personal-access-tokens) you give it may read, which is never more than your own role may read.
 
 The agent can **look** with a token that may read. It can **act** only when an administrator has also allowed changes (see below) and the token may write: open and update incidents, schedule maintenance, run a check and create or update monitors. No object can be deleted, and tools that take a list replace it whole (`incident_set_monitors` can also add to the list). Use a read-only token for everyday questions and a separate one for changes, and leave **Allow agents to make changes** off until you need it.
 
@@ -8,16 +11,16 @@ The agent can **look** with a token that may read. It can **act** only when an a
 
 ## Turn it on
 
-Administrators switch it on in the admin console, with the **MCP** button next to **New token** under **Administration → API tokens**. No restart and no `.env` change are needed, and it works at once.
+Administrators switch it on in the admin console, with the **MCP** button next to **New token** on the **Personal tokens** page, which only administrators see. No restart and no `.env` change are needed, and it works at once.
 
 | Switch | Does | Confirmed with |
 |---|---|---|
 | **Allow AI agents to connect** | Off by default. While it is off, `/mcp` answers `404`, as an address that is not there does, before the caller is looked at. | Your password, or for a single sign-on session a confirmation at your identity provider |
 | **Allow agents to make changes** | Off by default, and only available while the first switch is on. Off: agents are offered only the tools that read, whatever their token may do. On: tools that change data are offered to tokens that have a write permission. | The same |
 
-Turning something **off** needs no confirmation, so it is a quick way to cut agents off. Turning MCP off also turns the changes off, so it comes back read-only. Only an administrator signed in to the console can change these switches: an API token never can, even one with every permission. Each change is recorded in the [audit log](users-and-roles.md#audit-log) as **MCP**.
+Turning something **off** needs no confirmation, so it is a quick way to cut agents off. Turning MCP off also turns the changes off, so it comes back read-only. Only an administrator signed in to the console can change these switches: a token never can, whatever its permissions. Each change is recorded in the [audit log](users-and-roles.md#audit-log) as **MCP**.
 
-The dialog also shows the address to use and the `claude mcp add` command to copy.
+The dialog also shows the address to use. When you create a personal access token, the `claude mcp add` command with that token in it is shown next to the token, ready to copy.
 
 Set [`PUBLIC_URL`](deployment.md#environment-variables) too. With it set, a request is accepted only when its `Host` header is that address, so open `/mcp` through the public address and not through `http://server:3000` or `http://localhost:3000`, and let your reverse proxy pass the original `Host` (`proxy_set_header Host $host;`, as in the [Nginx example](deployment.md)). Put it behind your reverse proxy and TLS like the rest of the application; answers are plain JSON, so no streaming settings are needed.
 
@@ -25,13 +28,13 @@ Set [`PUBLIC_URL`](deployment.md#environment-variables) too. With it set, a requ
 
 ## Create a token
 
-The agent signs in with an [API token](api.md#api-tokens), and **only** a token: a browser session cookie is never accepted, so a web page cannot use the endpoint on your behalf.
+The agent signs in with a [personal access token](api.md#personal-access-tokens), and **only** with one: a browser session cookie is never accepted, so a web page cannot use the endpoint on your behalf, and an [API token](api.md#api-tokens) is refused with a `401` that says so (API tokens are for integrations that have no user). A personal access token belongs to the user who created it, so the agent acts as that user: it can do at most what the token holds **and** the user's role allows, and what it changes is recorded in the [audit log](users-and-roles.md#audit-log) under the user's name, with the token named next to it.
 
-1. Open **Administration → API tokens → New token**.
+1. Open **Personal tokens → New token** (administrators, operators and users with the branding role; a viewer cannot).
 2. Click **Read only**, or tick just the permissions the agent needs. Add `incidents:write`, `maintenance:write` or `monitors:write` only for an agent that should change something.
-3. Copy the token. It is shown once.
+3. Copy the token, or the `claude mcp add` command below it. They are shown once.
 
-The permissions decide which tools the agent sees. A token with only `monitors:read` is offered seven tools; the audit log, deliveries and system health stay out of reach until you grant `audit:read`, `channels:read` and `system:read`. Give the agent as little as the job needs, and set an expiry.
+The permissions decide which tools the agent sees. A token with only `monitors:read` is offered seven tools; the audit log, deliveries and system health stay out of reach until you grant `audit:read`, `channels:read` and `system:read`. Give the agent as little as the job needs. A personal access token always expires (30 days by default, at most a year), and it stops working when its user's role loses the permission, the user is deleted, or the user changes their password, turns off two-factor or signs out everywhere, or an administrator resets their password or two-factor sign-in.
 
 ---
 
@@ -39,7 +42,7 @@ The permissions decide which tools the agent sees. A token with only `monitors:r
 
 ```sh
 claude mcp add --transport http bsp https://status.example.com/mcp \
-  --header "Authorization: Bearer bsp_your_token"
+  --header "Authorization: Bearer bsppat_your_token"
 ```
 
 In PowerShell, write it on one line (the `\` continuation is for POSIX shells). Check with `claude mcp list`, and in a session with `/mcp`; after a server restart or a change of the token's permissions, start a new session so the client reads the tool list again.
@@ -129,7 +132,7 @@ Every other tool is marked read-only. Lists are limited: most take `limit` and `
 - **One call per request.** A JSON-RPC batch is refused, so the rate limits count what is done.
 - **A web page cannot call it.** A request with an `Origin` header is refused (only your own `PUBLIC_URL` origin is let through), and with `PUBLIC_URL` set a different `Host` is refused too.
 - **Size is bounded.** A result is limited to 64 KB: a list is shortened and marked `truncated`, anything else that large is refused with a message to narrow the query; a request body is limited to 256 KB; the endpoint allows 300 requests a minute per client address, and the token's own budget of 300 a minute is spent by the calls behind each tool.
-- **Reading is not audited.** The [audit log](users-and-roles.md#audit-log) records changes, including those made through MCP, but not reads. A token's *last used* time on **API tokens** shows that it is in use; revoke the token to cut the agent off at once.
+- **Reading is not audited.** The [audit log](users-and-roles.md#audit-log) records changes, including those made through MCP, but not reads. A token's *last used* time on the **Personal tokens** page shows that it is in use; revoke the token there (or an administrator under **Users**) to cut the agent off at once.
 
 ---
 
@@ -137,8 +140,8 @@ Every other tool is marked read-only. Lists are limited: most take `limit` and `
 
 | Answer | Cause |
 |---|---|
-| `404` | MCP is off. An administrator turns on **Allow AI agents to connect** (**MCP** button on **Administration → API tokens**). |
-| `401` | The token is missing, wrong, expired or revoked, or was sent as a cookie instead of `Authorization: Bearer`. |
+| `404` | MCP is off. An administrator turns on **Allow AI agents to connect** (**MCP** button on **Personal tokens**). |
+| `401` | The token is missing, wrong, expired or revoked, or was sent as a cookie instead of `Authorization: Bearer`. A message that says MCP accepts only personal access tokens means an API token (`bsp_…`) was used: create a personal access token (`bsppat_…`) instead. |
 | `403` ("Host header does not match") | `PUBLIC_URL` is set and the client used another address. Use the public URL. |
 | `403` ("Requests from a web page…") | The client sent an `Origin` header, as a browser does. Use a command-line or desktop MCP client. |
 | `429` | Too many requests. Wait a minute. |

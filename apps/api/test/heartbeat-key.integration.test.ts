@@ -67,6 +67,18 @@ const ping = (key: string, token: string | null, query = '', method: 'GET' | 'PO
 const rowOf = async (key: string) => (await db.select().from(monitors).where(eq(monitors.key, key)))[0]
 
 describe('heartbeat by key', () => {
+  it('does not accept a personal access token: heartbeats are for integrations that have no user', async () => {
+    const created = await app.inject({
+      method: 'POST', url: '/admin/personal-tokens', headers: { authorization: adminAuthorization },
+      payload: { name: 'Mine', scopes: ['monitors:write'], currentPassword: PASSWORD },
+    })
+    assert.equal(created.statusCode, 200, created.body)
+    const response = await ping('personal_one', (created.json() as { token: string }).token)
+    assert.equal(response.statusCode, 403)
+    assert.match((response.json() as { error: string }).error, /API token, not a personal access token/)
+    assert.equal(await rowOf('personal_one'), undefined)
+  })
+
   it('refuses a request without a bearer token, also one that only has a session cookie', async () => {
     assert.equal((await ping('pbs_a_gc', null)).statusCode, 401)
     const cookieOnly = await app.inject({ url: '/hook/key/pbs_a_gc', cookies: { bsp_session: app.jwt.sign({ userId: 1, email: 'x', role: 'admin', sessionId: 'session-admin' }) } })
