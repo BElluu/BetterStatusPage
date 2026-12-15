@@ -2,12 +2,14 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { ReactNode } from 'react'
+import { MemoryRouter } from 'react-router-dom'
 import type { AuditEntities } from '@better-forge/ui'
 import type { TokenPreset, TokenResource } from '@better-forge/contracts'
 import AuditLog, { ENTITY_TYPES_ALL_GROUPED } from './AuditLog'
 import ApiTokens from './ApiTokens'
 import Login from './Login'
 import PersonalTokens from './PersonalTokens'
+import Settings from './Settings'
 import Users from './Users'
 
 // The shared pages are tested in the interface package; here only what this product hands them is checked.
@@ -18,6 +20,7 @@ vi.mock('@better-forge/ui', () => ({
   PersonalTokensPage: ({ roleScopes, created, actions }: { roleScopes: string[]; created: (token: string) => ReactNode; actions: ReactNode }) => (
     <section><p data-testid="role-scopes">{roleScopes.join(',')}</p>{created('bsppat_x')}{actions}</section>
   ),
+  SettingsPage: ({ actions }: { actions: ReactNode }) => <header>{actions}</header>,
   getCurrentUser: () => currentUser,
   CopyButton: ({ label }: { label: string }) => <button type="button">{label}</button>,
   LoginPage: ({ headline, tagline, features }: { headline: ReactNode; tagline: string; features: Array<{ label: string }> }) => (
@@ -62,6 +65,11 @@ describe('shared pages as this product configures them', () => {
     expect(screen.getByRole('dialog', { name: 'MCP for AI agents' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Close' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('opens the personal tokens page from an MCP button in the settings', () => {
+    render(<MemoryRouter><Settings /></MemoryRouter>)
+    expect(screen.getByRole('link', { name: 'MCP' })).toHaveAttribute('href', '/admin/personal-tokens')
   })
 
   it('gives a role that is not known no permissions to hand to a token', () => {
