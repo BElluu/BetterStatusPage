@@ -68,6 +68,7 @@ Copy `apps/template` from Better-Forge (`npx degit BElluu/Better-Forge/apps/temp
 
 ### Registering what a product adds
 
+- **Personal tokens**: `personalTokens: { prefix, roleScopes }` in `createAuth` (`kit/auth.ts`); `roleScopes` is `ROLE_TOKEN_SCOPES` in `packages/shared`, which `route-table.test.ts` checks against the roles of every route a token may call, so a new part or a changed guard has to be reflected there. A route group that must not be reached by a token (API or personal) uses `noTokens`; code that needs an integration with no user (heartbeats) checks `identity.apiToken.kind === 'api'`.
 - **Role**: `roles.register([...], { fallback, defaultForNewUsers })` on the registry from `createRoleRegistry()` (`apps/api/src/kit/roles.ts`); the shell and `createRoleGuard` take the rank of each role.
 - **API token part**: add a `TokenResource` to the catalogue given to `createTokenCatalogue`, and give the routes `part: '<key>'` in a `registerAdminApi` group (`apps/api/src/adminApi.ts`).
 - **Config kind**: write a `ConfigKind` (`parse`, `plan`, `apply`, `existingIds`, `export`, optional `link`) like `apps/api/src/kit/config/monitor.ts`, add it to `kinds` and `order` in `kit/config.ts` and to `access` in `kit/configRoutes.ts`.

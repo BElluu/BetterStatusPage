@@ -698,7 +698,7 @@ The URL above is made when the monitor is saved, so a sender that can only be gi
 https://<your-bsp-host>/api/v1/hook/key/<key>
 ```
 
-The request must carry an [API token](api.md) with the `monitors:write` permission in an `Authorization: Bearer bsp_…` header. The token goes in the header only, never in the URL. A session cookie is not accepted. A token without the permission gets `403`, whether the key exists or not.
+The request must carry an [API token](api.md) (not a [personal access token](api.md#personal-access-tokens), which is refused with `403`) with the `monitors:write` permission in an `Authorization: Bearer bsp_…` header. The token goes in the header only, never in the URL. A session cookie is not accepted. A token without the permission gets `403`, whether the key exists or not.
 
 | Answer | Meaning |
 |---|---|

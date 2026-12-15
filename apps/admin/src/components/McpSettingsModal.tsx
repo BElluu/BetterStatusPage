@@ -17,7 +17,7 @@ const PANEL = { background: 'var(--m3-surface-container-low)', border: '1px soli
 const CODE = { background: 'var(--m3-surface-container)', border: '1px solid var(--m3-outline-variant)' }
 
 /**
- * A dialog on the API tokens page. Administrators decide here whether AI agents may use the MCP endpoint, and whether they may change data. Turning
+ * A dialog on the Personal access tokens page. Administrators decide here whether AI agents may use the MCP endpoint, and whether they may change data. Turning
  * something on is confirmed like creating a token; turning something off is immediate.
  */
 export function McpSettingsModal({ onClose }: { onClose: () => void }) {
@@ -42,7 +42,7 @@ export function McpSettingsModal({ onClose }: { onClose: () => void }) {
   }
 
   const endpoint = `${data?.publicUrl ?? window.location.origin}/mcp`
-  const command = `claude mcp add --transport http bsp "${endpoint}" --header "Authorization: Bearer <token>"`
+  const command = `claude mcp add --transport http bsp "${endpoint}" --header "Authorization: Bearer <personal access token>"`
 
   return (
     <>
@@ -57,8 +57,8 @@ export function McpSettingsModal({ onClose }: { onClose: () => void }) {
       <div className="p-6 space-y-4">
       <div>
         <p className="text-sm" style={{ color: 'var(--m3-on-surface-variant)' }}>
-          Lets an agent such as Claude Code look into this instance and, if you allow it, act on it. It signs in with an API token from this page,
-          so it can do only what that token may. See the{' '}
+          Lets an agent such as Claude Code look into this instance and, if you allow it, act on it. It signs in with the personal access token of a user,
+          so it can do only what that token holds and the user's role allows, and what it changes is recorded under that user's name. See the{' '}
           <a href="https://docs.betterstatuspage.dev/mcp/" target="_blank" rel="noreferrer" className="underline">MCP guide</a>.
         </p>
       </div>
@@ -66,7 +66,7 @@ export function McpSettingsModal({ onClose }: { onClose: () => void }) {
       <Switch
         checked={data.enabled}
         onChange={(on) => on
-          ? setConfirming({ change: { enabled: true }, title: 'Turn on MCP', message: 'Agents with an API token will be able to connect to this instance. Confirm it is you to turn it on.' })
+          ? setConfirming({ change: { enabled: true }, title: 'Turn on MCP', message: 'Agents with a personal access token will be able to connect to this instance. Confirm it is you to turn it on.' })
           : void turnOff({ enabled: false })}
         label="Allow AI agents to connect"
         description="Off by default. While it is off, the MCP address does not exist."
@@ -80,7 +80,7 @@ export function McpSettingsModal({ onClose }: { onClose: () => void }) {
               ? setConfirming({ change: { allowChanges: true }, title: 'Allow agents to make changes', message: 'Agents will be able to open and publish incidents, schedule maintenance and create or change monitors, as far as their token allows. Confirm it is you.' })
               : void turnOff({ allowChanges: false })}
             label="Allow agents to make changes"
-            description="Off: agents can only read, whatever their token may do. Everything they change is recorded in the audit log under the token's name."
+            description="Off: agents can only read, whatever their token may do. Everything they change is recorded in the audit log under the name of the user whose token they use."
           />
 
           {!data.allowChanges && <Note tone="info">Agents are read-only. Turn on changes to let them act, and give their token a write permission.</Note>}
@@ -92,7 +92,7 @@ export function McpSettingsModal({ onClose }: { onClose: () => void }) {
               <code className="font-mono text-xs break-all flex-1">{endpoint}</code>
               <CopyButton value={endpoint} label="Copy address" />
             </div>
-            <p className="text-xs pt-1" style={{ color: 'var(--m3-secondary)' }}>Connect Claude Code (create a token first, with New token)</p>
+            <p className="text-xs pt-1" style={{ color: 'var(--m3-secondary)' }}>Connect Claude Code (create a personal access token first, with New token)</p>
             <div className="flex items-center gap-3 rounded-lg px-3 py-2" style={CODE}>
               <code className="font-mono text-xs break-all flex-1">{command}</code>
               <CopyButton value={command} label="Copy command" />

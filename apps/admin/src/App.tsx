@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { lazy, Suspense } from 'react'
 import {
-  BackupsPage, ChangePasswordPage, ErrorBoundary, LoadingState, RequireAuth, RequirePasswordChanged, SettingsPage, SetupGate, SetupPage,
+  BackupsPage, ChangePasswordPage, ErrorBoundary, LoadingState, RequireAuth, RequirePasswordChanged, SetupGate, SetupPage,
   SsoConfirmPage, SsoTestResultPage, VaultPage, createRoleGuard,
 } from '@better-forge/ui'
 import { getCurrentUser } from './api/client'
@@ -20,6 +20,8 @@ const ActionsPage = lazy(() => import('./pages/Actions'))
 const SubscribersPage = lazy(() => import('./pages/Subscribers'))
 const MaintenancePage = lazy(() => import('./pages/Maintenance'))
 const ApiTokensPage = lazy(() => import('./pages/ApiTokens'))
+const SettingsPage = lazy(() => import('./pages/Settings'))
+const PersonalTokensPage = lazy(() => import('./pages/PersonalTokens'))
 const ImportPage = lazy(() => import('./pages/Import'))
 const StaticFallbackPage = lazy(() => import('./pages/StaticFallback'))
 const AuditLogPage = lazy(() => import('./pages/AuditLog'))
@@ -92,6 +94,7 @@ export default function App() {
           <Route path="sso-test"  element={<RequireRole minRole="admin"><SsoTestResultPage /></RequireRole>} />
           <Route path="vault"      element={<RequireRole minRole="admin"><VaultPage /></RequireRole>} />
           <Route path="import" element={<RequireRole minRole="operator"><ImportPage /></RequireRole>} />
+          <Route path="personal-tokens" element={<RequireRole minRole="branding"><PersonalTokensPage /></RequireRole>} />
           <Route path="api-tokens" element={<RequireRole minRole="admin"><ApiTokensPage /></RequireRole>} />
           <Route path="static-fallback" element={<RequireRole minRole="admin"><StaticFallbackPage /></RequireRole>} />
           <Route path="audit-log" element={<RequireRole minRole="admin"><AuditLogPage /></RequireRole>} />

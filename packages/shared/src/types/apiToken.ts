@@ -20,6 +20,28 @@ export const API_TOKEN_SCOPES: readonly string[] = [
   VAULT_USE_SCOPE,
 ]
 
+const part = (key: string) => API_TOKEN_SCOPES.filter((scope) => scope.startsWith(`${key}:`))
+
+/**
+ * What a role may give a personal token: the permissions of the parts of the admin API that role reaches. A personal
+ * token holds at most this, read again on every request, so a lowered role narrows its tokens at once. A viewer has no
+ * admin console and no token. `route-table.test.ts` checks this against the roles of every route a token may call.
+ */
+export const ROLE_TOKEN_SCOPES: Readonly<Record<string, readonly string[]>> = {
+  admin: API_TOKEN_SCOPES,
+  operator: [
+    ...['monitors', 'channels', 'incidents', 'maintenance', 'subscribers', 'reports', 'appearance'].flatMap(part),
+    VAULT_USE_SCOPE,
+  ],
+  branding: part('appearance'),
+  viewer: [],
+}
+
+/** The permissions a role may give a token; none for a role that is not known. */
+export function roleTokenScopes(role: string): readonly string[] {
+  return Object.hasOwn(ROLE_TOKEN_SCOPES, role) ? ROLE_TOKEN_SCOPES[role]! : []
+}
+
 export const TOKEN_PRESETS: readonly TokenPreset[] = [
   { label: 'Report incidents', description: 'Open and update incidents from a pipeline', scopes: ['incidents:write', 'monitors:read'] },
   { label: 'Deploy monitoring', description: 'Create and update monitors and channels from files', scopes: ['monitors:write', 'channels:write'] },

@@ -6,12 +6,16 @@ info:
     The part of the admin API meant for scripts, CI/CD pipelines and infrastructure tooling. It is the same API the
     admin panel uses, limited to what an API token may call; see https://docs.betterstatuspage.dev/api/.
 
-    **Authentication.** Send an API token (Administration → API tokens) as `Authorization: Bearer bsp_...`. A token
+    **Authentication.** Send an API token (Administration → API tokens) as `Authorization: Bearer bsp_...`, or a
+    personal access token (Personal tokens page, which belongs to a user and acts with that user's role)
+    as `Authorization: Bearer bsppat_...`. A token
     carries permissions per part of the application: `monitors`, `channels`, `incidents`, `maintenance`,
     `subscribers`, `appearance` (layout and branding) and `reports`, `audit`, `system` (read only), each `read` or
     `write` (write includes read). The separate `vault:use` permission lets a token attach vault secrets to monitors
     and channels; without it a token cannot add, change or move a vault reference. Each operation below names the
-    permission it needs in `x-scope`. A token expires after 90 days unless it was created without an expiry.
+    permission it needs in `x-scope`. An API token expires after 90 days unless it was created without an expiry; a personal access token always
+    expires (30 days by default, 365 at most) and holds at most what its user's role allows. Personal access tokens are
+    not accepted for heartbeats by key (`/hook/key/{key}`).
 
     **Secrets.** Passwords, client secrets, credential headers, Slack, Discord and Teams webhook URLs and bot, access and application tokens in a `config` are never
     returned: they read back as `••••••••`. Send that value back unchanged to keep the stored secret, or send a new
@@ -1159,7 +1163,7 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
-      description: An API token created in Administration → API tokens.
+      description: An API token created in Administration → API tokens, or a personal access token created on the Personal tokens page.
   parameters:
     Id:
       name: id

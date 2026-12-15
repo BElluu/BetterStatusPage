@@ -1,6 +1,6 @@
 import { createAuth, createTokenCatalogue, type Auth } from '@better-forge/auth'
 import { VAULT_USE_SCOPE } from '@better-forge/contracts'
-import { TOKEN_PRESETS, TOKEN_RESOURCES } from '@bsp/shared'
+import { roleTokenScopes, TOKEN_PRESETS, TOKEN_RESOURCES } from '@bsp/shared'
 import { db, sqlite } from '../db/client.js'
 import { vault } from './vault.js'
 import { resolvePublicUrl } from './runtime.js'
@@ -42,6 +42,8 @@ export const auth: Auth = createAuth({
   secretBox: vault.secretBox,
   cookies: { session: 'bsp_session', csrf: 'bsp_csrf', oidcFlow: 'bsp_oidc_flow', twoFactorChallenge: 'bsp_2fa_challenge' },
   apiTokenPrefix: 'bsp_',
+  // Tokens of a user, for agents. `bsppat_` does not start with `bsp_`, and `createAuth` checks the two never overlap.
+  personalTokens: { prefix: 'bsppat_', roleScopes: roleTokenScopes },
   totpIssuer: 'BetterStatusPage',
   basePath: '/api/v1/auth',
   urls: { signIn: '/admin/login', home: '/admin/', ssoConfirm: '/admin/sso-confirm', ssoTest: '/admin/sso-test' },

@@ -218,7 +218,7 @@ describe('permission per kind of document', () => {
     server.addHook('onRoute', (route) => { route.config = { ...route.config, allowApiToken: true, tokenScope: 'custom' } })
     server.addHook('onRequest', async (request) => {
       const identity: AuthIdentity = { userId: 1, email: 'caller@example.test', role: role as AuthIdentity['role'], sessionId: scopes ? 'api-token:1' : 'session', mustChangePassword: false, twoFactorEnabled: false, authMethod: 'password' }
-      if (scopes) identity.apiToken = { id: 1, name: 'ci', scopes }
+      if (scopes) identity.apiToken = { id: 1, name: 'ci', scopes, kind: 'api' }
       request.user = identity
     })
     await server.register(configRoutes, { prefix: '/config' })

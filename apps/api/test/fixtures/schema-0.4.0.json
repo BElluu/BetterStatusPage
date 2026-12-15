@@ -122,6 +122,12 @@
     },
     {
       "type": "index",
+      "name": "idx_personal_tokens_user",
+      "table": "personal_tokens",
+      "sql": "CREATE INDEX idx_personal_tokens_user ON personal_tokens(user_id)"
+    },
+    {
+      "type": "index",
       "name": "idx_subscriber_deliveries_created",
       "table": "subscriber_deliveries",
       "sql": "CREATE INDEX idx_subscriber_deliveries_created ON subscriber_deliveries(created_at)"
@@ -184,7 +190,7 @@
       "type": "table",
       "name": "audit_log",
       "table": "audit_log",
-      "sql": "CREATE TABLE audit_log (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  user_id INTEGER NOT NULL,\n  user_email TEXT NOT NULL,\n  action TEXT NOT NULL,\n  entity_type TEXT NOT NULL,\n  entity_id TEXT,\n  entity_name TEXT NOT NULL,\n  diff TEXT,\n  timestamp INTEGER NOT NULL\n)"
+      "sql": "CREATE TABLE audit_log (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  user_id INTEGER NOT NULL,\n  user_email TEXT NOT NULL,\n  action TEXT NOT NULL,\n  entity_type TEXT NOT NULL,\n  entity_id TEXT,\n  entity_name TEXT NOT NULL,\n  diff TEXT,\n  timestamp INTEGER NOT NULL\n, via TEXT)"
     },
     {
       "type": "table",
@@ -311,6 +317,12 @@
       "name": "oidc_settings",
       "table": "oidc_settings",
       "sql": "CREATE TABLE oidc_settings (\n  id INTEGER PRIMARY KEY,\n  enabled INTEGER NOT NULL DEFAULT 0,\n  issuer TEXT NOT NULL DEFAULT '',\n  client_id TEXT NOT NULL DEFAULT '',\n  client_secret TEXT NOT NULL DEFAULT '',\n  scopes TEXT NOT NULL DEFAULT '',\n  redirect_uri TEXT NOT NULL DEFAULT '',\n  button_label TEXT NOT NULL DEFAULT '',\n  allow_unverified_email INTEGER NOT NULL DEFAULT 0,\n  disable_password_login INTEGER NOT NULL DEFAULT 0,\n  updated_at INTEGER NOT NULL\n)"
+    },
+    {
+      "type": "table",
+      "name": "personal_tokens",
+      "table": "personal_tokens",
+      "sql": "CREATE TABLE personal_tokens (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  user_id INTEGER NOT NULL,\n  name TEXT NOT NULL,\n  token_hash TEXT NOT NULL UNIQUE,\n  prefix TEXT NOT NULL,\n  created_at INTEGER NOT NULL,\n  expires_at INTEGER NOT NULL,\n  last_used_at INTEGER,\n  scopes TEXT NOT NULL,\n  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE\n)"
     },
     {
       "type": "table",

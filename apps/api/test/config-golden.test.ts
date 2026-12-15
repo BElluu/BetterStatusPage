@@ -26,7 +26,7 @@ async function server({ role, scopes }: Caller) {
   app.addHook('onRoute', (route) => { route.config = { ...route.config, allowApiToken: true, tokenScope: 'custom' } })
   app.addHook('onRequest', async (request) => {
     const identity = { userId: 1, email: 'caller@example.test', role, sessionId: scopes ? 'api-token:1' : 'session' } as AuthIdentity
-    if (scopes) identity.apiToken = { id: 1, name: 'ci', scopes }
+    if (scopes) identity.apiToken = { id: 1, name: 'ci', scopes, kind: 'api' }
     request.user = identity
   })
   await app.register(configRoutes, { prefix: '/config' })

@@ -58,7 +58,7 @@ A token is meant for automation, so it never reaches account or credential manag
 - who may view a private status page (status page access),
 - vault settings and secret values (a token with `vault:use` can list vault and secret names, which is what the monitor form needs to pick one),
 - backups,
-- creating, listing or revoking API tokens,
+- creating, listing or revoking API tokens and [personal access tokens](#personal-access-tokens),
 - the sign-in endpoints under `/api/v1/auth`,
 - viewing a [private status page](private-status-page.md).
 
@@ -76,9 +76,41 @@ Every change a token makes is recorded in the audit log (**Administration → Au
 - Give it only the **Permissions** the job needs, and an expiry. A pipeline that only opens incidents needs `incidents:write`, not write access to everything.
 - Send it over HTTPS only. A token sent to an `http://` address crosses the network in clear.
 - A token is not tied to an address or to a pipeline: whoever has the text can use it.
-- A token can also be given to an AI agent through the [MCP endpoint](mcp.md), which is off until an administrator switches it on. Give such a token the permissions of the job only, and no `vault:use`.
+- An AI agent connecting through the [MCP endpoint](mcp.md) uses a [personal access token](#personal-access-tokens), not an API token; MCP refuses API tokens. The endpoint is off until an administrator switches it on. Give such a token the permissions of the job only, and no `vault:use`.
 - If a token may have leaked, revoke it at once in **Administration → API tokens**, then filter the **Audit Log** for `(token: <name>)` to see what it did.
 - A token with `vault:use`, like an operator in the panel, can point a monitor, a test or the SMTP settings at any [vault](vault.md#who-can-use-the-vault) secret and at any address, and whoever can apply a [configuration document](configuration-as-code.md) can do it by name. A token never reads a vault value, but a vault secret can be sent where the token's holder chooses. Without `vault:use` a token cannot do this. Treat a token that has it like the people it stands for.
+
+---
+
+## Personal access tokens
+
+> [!WARNING]
+> **Not released yet.** Personal access tokens are only in the `main` branch. To use it, build the image yourself from the `main` branch (see [Deployment](deployment.md)).
+
+An API token belongs to the installation. A **personal access token** (PAT) belongs to **one user**: it acts as that user, so it is the right credential for an AI agent connecting through [MCP](mcp.md), and anything else that works on a person's behalf. It starts with `bsppat_`; API tokens start with `bsp_`.
+
+Create one on the **Personal tokens** page, opened with the **MCP** button in **Settings** (administrators, operators and the branding role; a viewer cannot have one): **New token**, a **Name**, the **Permissions**, when it **Expires**, then [confirm who you are](users-and-roles.md#confirming-sensitive-actions) and copy it. It is shown once and only a hash is stored.
+
+- **It never has more than its user.** The permissions you can tick are the ones your role has (an operator has no `audit:read`; the branding role has only the appearance of the status page). The permissions in force are re-read on every request, so lowering a user's role narrows their tokens at once, and a token of a user who no longer exists stops working.
+- **It always expires.** 30 days by default, 7, 90 or 365 days if you choose; there is no token without an expiry.
+- **It acts as the user in the audit log.** An entry made with a token shows the user's email and, under it, `via personal token "<name>" (#id)`. Creating and revoking a token is recorded as **Personal Token**.
+- **It reaches the same parts of the API as an API token**, with the same `403` for account, vault, backup and token management, and it can never create or list personal tokens: they are made from a signed-in session only. Each token is limited to 300 requests per minute.
+- **It is not accepted for heartbeats.** The [heartbeat by key](monitors.md#webhook-passive-heartbeat) answers `403` to a personal token, because a heartbeat comes from a system, not a person.
+- **It ends** when you revoke it (the bin icon), when its user changes their own password, turns off their own two-factor sign-in or signs out everywhere (whoever had the old password may have made it), when an administrator resets the password or the two-factor sign-in of its user, or when the user is deleted. Administrators see every user's tokens with a key button in the user's row under **Users**, and can revoke them, but cannot create a token for somebody else.
+
+A personal token skips the sign-in the user normally does, including single sign-on and two-factor authentication. That is why it always expires, why creating one asks for your password (or a fresh confirmation at the identity provider), and why administrators can see and revoke them. A user who is removed only at the identity provider keeps a working token until it expires or an administrator deletes the account here.
+
+**Who needs which token:**
+
+| | API token | Personal access token |
+|---|---|---|
+| Belongs to | The installation | A user |
+| Made by | Administrators, in **Administration → API tokens** | The user, on the **Personal tokens** page |
+| Acts as | `token: <name>` | The user, `via` the token |
+| Permissions | Whatever it is given | What it is given and the user's role allows |
+| Expires | After 90 days by default, or never | Always, 365 days at most |
+| [MCP](mcp.md) | No | Yes, only |
+| Heartbeats, [configuration as code](configuration-as-code.md) in CI, integrations without a user | Yes | Heartbeats: no |
 
 ---
 

@@ -7,8 +7,13 @@ The project follows [Semantic Versioning](https://semver.org/); while it is belo
 
 ### Added
 
+- **Personal access tokens**: a second kind of token that belongs to a user and acts as them. Create one on the new **Personal tokens** page, opened with the **MCP** button in **Settings** (administrators, operators and the branding role); it starts with `bsppat_`, always expires (30 days by default, 365 at most) and holds at most what the user's role allows, read again on every request, so lowering a role narrows its tokens at once. Changes made with one are recorded in the audit log under the user, with `via personal token "<name>" (#id)` (a new `via` column and a **Personal Token** entry type). Creating one asks you to confirm who you are. Changing your own password, turning off your own two-factor sign-in, signing out everywhere, an administrator resetting either, or deleting the user ends their tokens; administrators see and revoke every user's tokens from **Users**, but cannot create one for somebody else. See [Personal access tokens](api.md#personal-access-tokens).
 - **Status badges**: `/api/v1/public/badge.svg` is an SVG badge with the status of the whole page, and `/api/v1/public/components/:id/badge.svg` one with the status of a component or group, to put in a README or on another site with an `<img>` tag. They follow the status API's switch, cache and rate limit. See [Subscriptions](subscriptions.md#get-apiv1publicbadgesvg).
 - **Monitor groups**: a monitor can be put in a **group** (a name of up to 60 characters, set in the monitor form, in the API as `group`, in configuration files and through MCP). The Monitors page lists the monitors in collapsible sections, one per group, with the ungrouped ones last. See [Monitors](monitors.md#groups). ([#165](https://github.com/BElluu/BetterStatusPage/issues/165))
+
+### Changed
+
+- **MCP accepts only personal access tokens**: an AI agent now connects with the token of the user it acts for, so its changes appear under that user in the audit log and its permissions follow the user's role. **API tokens no longer work for MCP** and are answered with a `401` that says so; create a personal access token in **Settings** and update the agent (`claude mcp add ... --header "Authorization: Bearer bsppat_..."`). There is no migration, as it was not recorded which API tokens were used for MCP. The switches that allow MCP and changes through it moved from the **MCP** button on the API tokens page to the same button on the **Personal tokens** page (administrators). API tokens stay as they are, for integrations that have no user: heartbeats, configuration as code in CI, scripts. A heartbeat by key now answers `403` to a personal token.
 
 ### Security
 

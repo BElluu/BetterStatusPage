@@ -30,11 +30,12 @@ The role is checked by the API on every request, not only by the admin panel, so
 | [**Branding**](customizing-the-status-page.md) | Yes | Yes | Yes | No |
 | **Localization** | Yes | Yes | Yes | No |
 | **Settings** (own password, 2FA, sessions) | Yes | Yes | Yes | No |
+| [**Personal access tokens**](api.md#personal-access-tokens) (own page in the sidebar; the permissions are those of the role) | Yes | Yes | Appearance only | No |
 | Pick a vault secret in a monitor (names only, never values) | Yes | Yes | No | No |
 | [**Vault**](vault.md): create and edit vaults and secrets | Yes | No | No | No |
 | **Users**, **Single sign-on** (with account creation), **Status page access** | Yes | No | No | No |
 | **Audit Log** | Yes | No | No | No |
-| [**API tokens**](api.md) and the [**MCP** switches](mcp.md#turn-it-on) | Yes | No | No | No |
+| [**API tokens**](api.md), every user's personal access tokens (in **Users**) and the [**MCP** switches](mcp.md#turn-it-on) | Yes | No | No | No |
 | [**Import**](configuration-as-code.md): monitors and notification channels | Yes | Yes | No | No |
 | [**Backups**](backup-restore.md) | Yes | No | No | No |
 | **System Health** | Yes | No | No | No |
@@ -80,7 +81,7 @@ When a user has lost their authenticator app and their recovery codes, click **R
 
 ### Delete a user
 
-Click **Delete user** and confirm. The account is removed and all of its sessions end immediately. API tokens belong to no user and are not affected. There is no separate "disabled" state: to take access away, delete the account. Audit-log entries the user made stay, with their email.
+Click **Delete user** and confirm. The account is removed and all of its sessions end immediately. API tokens belong to no user and are not affected; the user's [personal access tokens](api.md#personal-access-tokens) are deleted with the account. There is no separate "disabled" state: to take access away, delete the account. Audit-log entries the user made stay, with their email.
 
 ### Protection against locking yourself out
 
@@ -88,7 +89,7 @@ You cannot change your own role, delete your own account, or reset your own 2FA 
 
 ### Confirming sensitive actions
 
-Creating a user, changing a role, resetting another user's password or 2FA, creating an [API token](api.md#api-tokens), turning your own 2FA on or off, changing your password and changing the sign-in settings ask you to confirm who you are, so a stolen session alone cannot add an administrator or mint a token: with your current password, or, when you signed in through SSO, by signing in again at the identity provider. See [Confirming sensitive actions](single-sign-on.md#confirming-sensitive-actions). These actions accept at most 5 attempts per 15 minutes.
+Creating a user, changing a role, resetting another user's password or 2FA, creating an [API token](api.md#api-tokens) or a [personal access token](api.md#personal-access-tokens), turning your own 2FA on or off, changing your password and changing the sign-in settings ask you to confirm who you are, so a stolen session alone cannot add an administrator or mint a token: with your current password, or, when you signed in through SSO, by signing in again at the identity provider. See [Confirming sensitive actions](single-sign-on.md#confirming-sensitive-actions). These actions accept at most 5 attempts per 15 minutes.
 
 ## Your own account
 
@@ -170,7 +171,7 @@ The **Audit Log** (administrators only) records who changed what and when. Each 
 | Branding, Status Page Layout, Language | Branding and page builder saves, translation changes |
 | User | Create (also accounts created through SSO, with the role of the person's group or Viewer), role change, password reset, delete |
 | Vault Secret (revealed) | An administrator revealed a secret value: **Allowed**, with who and which secret, never the value. |
-| API Token | Created or revoked: name, permissions, the first characters of the token and its expiry, never the token. |
+| API Token, Personal Token | Created or revoked: name, permissions, the first characters of the token and its expiry, never the token. Personal tokens revoked because an administrator reset their user's password or two-factor sign-in say so (`reason`). |
 | Import | One entry for each import that changed something, with the counts (created, updated, unchanged). Every monitor and channel it changed also has an entry of its own. |
 | Monitor (heartbeat token) | Resetting the heartbeat token of a webhook monitor is recorded as `heartbeat_token_reset`, never the token. |
 | User Security | Password changed, 2FA turned on or off, 2FA reset by an administrator (`admin_recovery`) or from the command line (`emergency_cli`), SSO account linked, temporary password revoked by an SSO sign-in |
@@ -178,7 +179,7 @@ The **Audit Log** (administrators only) records who changed what and when. Each 
 | Backup, Backup Schedule | Backup created, downloaded (**Allowed**) or deleted, schedule changes |
 | Sign-in | Every sign-in with a password or SSO: **Allowed** (with the method and whether a 2FA code was used) or **Denied** (with the reason) |
 
-A change made with an [API token](api.md#api-tokens) is recorded as `token: <name>`, not under a user.
+A change made with an [API token](api.md#api-tokens) is recorded as `token: <name>`, not under a user. A change made with a [personal access token](api.md#personal-access-tokens) is recorded under the user it belongs to, and the entry says `via personal token "<name>" (#id)`.
 
 Refused sign-ins have no signed-in user, so they are recorded as user 0 with the email that was entered or that the identity provider sent. The reason codes are listed in [Why a sign-in was refused](single-sign-on.md#why-a-sign-in-was-refused).
 

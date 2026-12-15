@@ -11,6 +11,7 @@ import { normalizeHeartbeatKey } from '../services/heartbeatKey.js'
 import { HEARTBEAT_KEY_RATE_LIMIT, WEBHOOK_RATE_LIMIT } from '../config/rateLimits.js'
 import { getHeartbeatAutoCreateLimit } from '../config/heartbeat.js'
 import { auditActor, snapshot, writeAudit } from '../kit/audit.js'
+import { auth } from '../kit/auth.js'
 import { requestIdentity, requireAuth } from '../kit/authMiddleware.js'
 
 const HEARTBEAT_STATUSES = ['up', 'down', 'degraded'] as const
@@ -143,8 +144,9 @@ async function findOrCreateByKey(key: string, tokenId: number, creation: Creatio
 
 async function handleKeyedHeartbeat(req: KeyedRequest, reply: FastifyReply) {
   const identity = requestIdentity(req)
-  if (!identity.apiToken || !tokenAllows(identity.apiToken.scopes, 'monitors:write')) {
-    return reply.code(403).send({ error: 'This token does not have the "monitors:write" permission' })
+  // Heartbeats are for integrations with no user: a personal token acts as a person and is not accepted here.
+  if (identity.apiToken?.kind !== 'api' || !tokenAllows(identity.apiToken.scopes, 'monitors:write')) {
+    return reply.code(403).send({ error: identity.apiToken?.kind === 'personal' ? 'Heartbeats need an API token, not a personal access token' : 'This token does not have the "monitors:write" permission' })
   }
   const key = normalizeHeartbeatKey(req.params.key)
   if (!key) return reply.code(400).send({ error: ENTITY_KEY_ERROR })
@@ -195,7 +197,9 @@ export async function webhookRoutes(app: FastifyInstance) {
 }
 
 async function requireBearerToken(req: FastifyRequest, reply: FastifyReply) {
-  if (!/^Bearer bsp_/.test(req.headers.authorization ?? '')) {
+  // A personal token gets through to be told why it is not accepted (see handleKeyedHeartbeat) instead of a bare 401.
+  const bearer = /^Bearer (.+)$/.exec(req.headers.authorization ?? '')?.[1] ?? ''
+  if (!auth.apiTokens.isApiToken(bearer) && !auth.personalTokens.isPersonalToken(bearer)) {
     return reply.code(401).header('www-authenticate', 'Bearer').send({ error: 'Unauthorized' })
   }
 }

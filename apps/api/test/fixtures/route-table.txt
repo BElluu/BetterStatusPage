@@ -8,7 +8,9 @@ DELETE /api/v1/admin/locales/:code | auth=yes | token=yes | scope=appearance | r
 DELETE /api/v1/admin/maintenance/:id | auth=yes | token=yes | scope=maintenance | roles=admin,operator
 DELETE /api/v1/admin/monitors/:id | auth=yes | token=yes | scope=monitors | roles=admin,operator
 DELETE /api/v1/admin/notifications/channels/:id | auth=yes | token=yes | scope=channels | roles=admin,operator
+DELETE /api/v1/admin/personal-tokens/:id | auth=yes | token=no | scope=- | roles=admin,operator,branding
 DELETE /api/v1/admin/subscribers/:id | auth=yes | token=yes | scope=subscribers | roles=admin,operator
+DELETE /api/v1/admin/user-personal-tokens/:id | auth=yes | token=no | scope=- | roles=admin
 DELETE /api/v1/admin/users/:id | auth=yes | token=no | scope=- | roles=admin
 DELETE /api/v1/admin/vaults/:id | auth=yes | token=no | scope=- | roles=admin
 DELETE /api/v1/admin/vaults/:id/secrets/:secretId | auth=yes | token=no | scope=- | roles=admin
@@ -49,6 +51,7 @@ GET /api/v1/admin/notifications/smtp | auth=yes | token=yes | scope=channels | r
 GET /api/v1/admin/oidc/ | auth=yes | token=no | scope=- | roles=admin
 GET /api/v1/admin/oidc/test-sign-in | auth=yes | token=no | scope=- | roles=admin
 GET /api/v1/admin/oidc/test-sign-in/:id | auth=yes | token=no | scope=- | roles=admin
+GET /api/v1/admin/personal-tokens/ | auth=yes | token=no | scope=- | roles=admin,operator,branding
 GET /api/v1/admin/reports/uptime | auth=yes | token=yes | scope=reports | roles=admin,operator
 GET /api/v1/admin/reports/uptime/export | auth=yes | token=yes | scope=reports | roles=admin,operator
 GET /api/v1/admin/sso-provisioning/ | auth=yes | token=no | scope=- | roles=admin
@@ -60,6 +63,7 @@ GET /api/v1/admin/subscribers/export | auth=yes | token=yes | scope=subscribers 
 GET /api/v1/admin/subscribers/settings | auth=yes | token=yes | scope=subscribers | roles=admin,operator
 GET /api/v1/admin/system-health/ | auth=yes | token=yes | scope=system | roles=admin
 GET /api/v1/admin/system-health/update | auth=yes | token=yes | scope=system | roles=admin
+GET /api/v1/admin/user-personal-tokens/ | auth=yes | token=no | scope=- | roles=admin
 GET /api/v1/admin/users/ | auth=yes | token=no | scope=- | roles=admin
 GET /api/v1/admin/vaults/ | auth=yes | token=yes | scope=vault | roles=admin,operator
 GET /api/v1/admin/vaults/:id | auth=yes | token=no | scope=- | roles=admin
@@ -145,6 +149,8 @@ HEAD /api/v1/admin/oidc | auth=yes | token=no | scope=- | roles=admin
 HEAD /api/v1/admin/oidc/ | auth=yes | token=no | scope=- | roles=admin
 HEAD /api/v1/admin/oidc/test-sign-in | auth=yes | token=no | scope=- | roles=admin
 HEAD /api/v1/admin/oidc/test-sign-in/:id | auth=yes | token=no | scope=- | roles=admin
+HEAD /api/v1/admin/personal-tokens | auth=yes | token=no | scope=- | roles=admin,operator,branding
+HEAD /api/v1/admin/personal-tokens/ | auth=yes | token=no | scope=- | roles=admin,operator,branding
 HEAD /api/v1/admin/reports/uptime | auth=yes | token=yes | scope=reports | roles=admin,operator
 HEAD /api/v1/admin/reports/uptime/export | auth=yes | token=yes | scope=reports | roles=admin,operator
 HEAD /api/v1/admin/sso-provisioning | auth=yes | token=no | scope=- | roles=admin
@@ -161,6 +167,8 @@ HEAD /api/v1/admin/subscribers/settings | auth=yes | token=yes | scope=subscribe
 HEAD /api/v1/admin/system-health | auth=yes | token=yes | scope=system | roles=admin
 HEAD /api/v1/admin/system-health/ | auth=yes | token=yes | scope=system | roles=admin
 HEAD /api/v1/admin/system-health/update | auth=yes | token=yes | scope=system | roles=admin
+HEAD /api/v1/admin/user-personal-tokens | auth=yes | token=no | scope=- | roles=admin
+HEAD /api/v1/admin/user-personal-tokens/ | auth=yes | token=no | scope=- | roles=admin
 HEAD /api/v1/admin/users | auth=yes | token=no | scope=- | roles=admin
 HEAD /api/v1/admin/users/ | auth=yes | token=no | scope=- | roles=admin
 HEAD /api/v1/admin/vaults | auth=yes | token=yes | scope=vault | roles=admin,operator
@@ -240,6 +248,7 @@ POST /api/v1/admin/notifications/channels/:id/test | auth=yes | token=yes | scop
 POST /api/v1/admin/notifications/deliveries/:id/retry | auth=yes | token=yes | scope=channels | roles=admin,operator
 POST /api/v1/admin/notifications/smtp/test | auth=yes | token=yes | scope=channels | roles=admin,operator
 POST /api/v1/admin/oidc/test | auth=yes | token=no | scope=- | roles=admin
+POST /api/v1/admin/personal-tokens/ | auth=yes | token=no | scope=- | roles=admin,operator,branding
 POST /api/v1/admin/static-mirror/check | auth=yes | token=no | scope=- | roles=admin
 POST /api/v1/admin/static-mirror/test | auth=yes | token=no | scope=- | roles=admin
 POST /api/v1/admin/subscribers/deliveries/:id/retry | auth=yes | token=yes | scope=subscribers | roles=admin,operator
