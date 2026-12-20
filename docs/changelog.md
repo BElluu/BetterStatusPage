@@ -18,6 +18,7 @@ The project follows [Semantic Versioning](https://semver.org/); while it is belo
 ### Security
 
 - **SQL Server driver updated** (`mssql` 12, `tedious` 20.4.4) to fix a denial of service in `tedious` (GHSA-2mw9-3rwf-qwcg): a malicious or impersonated SQL Server could freeze a check by announcing an invalid packet size.
+- **Node.js 26.15.1** (image, `.nvmrc`, minimum in `engines`) to fix CVE-2026-143945, a use-after-free in the V8 JSON parser that a request with malformed, deeply nested JSON could use to crash the process or run code. Anyone running from source must upgrade Node.js; rebuild and restart containers.
 
 ## [0.8.3] - 2026-11-08
 

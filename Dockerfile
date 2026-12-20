@@ -1,5 +1,5 @@
 # ── Stage 1: Build ───────────────────────────────────────────────────────────
-FROM node:26.13.1-alpine AS builder
+FROM node:26.15.1-alpine AS builder
 
 WORKDIR /app
 
@@ -21,7 +21,7 @@ COPY docs/changelog.md ./docs/changelog.md
 RUN npm run build
 
 # ── Stage 2: Production image ─────────────────────────────────────────────────
-FROM node:26.13.1-alpine AS runner
+FROM node:26.15.1-alpine AS runner
 
 WORKDIR /app
 
