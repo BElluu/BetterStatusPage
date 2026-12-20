@@ -136,7 +136,7 @@ Generated archives live in a separate `bsp_backups` volume mounted at `/app/back
 
 ### Prerequisites
 
-- **Node.js 26.10+** — uses the built-in `node:sqlite` module
+- **Node.js 26.15.1+** — uses the built-in `node:sqlite` module
 - **npm 11+**
 - Linux (Ubuntu 22.04+ recommended) or any OS with Node.js support
 

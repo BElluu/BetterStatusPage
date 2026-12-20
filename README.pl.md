@@ -118,7 +118,7 @@ Otwórz `http://your-server:3000/admin`, by przejść konfigurację początkową
 
 ## Rozwój projektu
 
-Wymagane: Node.js 26.10+ i npm 11+.
+Wymagane: Node.js 26.15.1+ i npm 11+.
 
 ```bash
 git clone https://github.com/BElluu/BetterStatusPage.git

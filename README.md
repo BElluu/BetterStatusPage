@@ -112,7 +112,7 @@ Open `http://your-server:3000/admin` for first-run setup. For internet-facing de
 
 ## Development
 
-Needs Node.js 26.10+ and npm 11+.
+Needs Node.js 26.15.1+ and npm 11+.
 
 ```bash
 git clone https://github.com/BElluu/BetterStatusPage.git

@@ -4,7 +4,7 @@ How to run BetterStatusPage from source, check a change, and find your way aroun
 
 ## You'll need
 
-- **Node.js 26.10+**: the API uses the built-in `node:sqlite` module.
+- **Node.js 26.15.1+**: the API uses the built-in `node:sqlite` module.
 - **npm 11+**
 
 ## Run it
