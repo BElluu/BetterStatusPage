@@ -5,6 +5,8 @@ The project follows [Semantic Versioning](https://semver.org/); while it is belo
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-20
+
 ### Added
 
 - **Personal access tokens**: a second kind of token that belongs to a user and acts as them. Create one on the new **Personal tokens** page, opened with the **MCP** button in **Settings** (administrators, operators and the branding role); it starts with `bsppat_`, always expires (30 days by default, 365 at most) and holds at most what the user's role allows, read again on every request, so lowering a role narrows its tokens at once. Changes made with one are recorded in the audit log under the user, with `via personal token "<name>" (#id)` (a new `via` column and a **Personal Token** entry type). Creating one asks you to confirm who you are. Changing your own password, turning off your own two-factor sign-in, signing out everywhere, an administrator resetting either, or deleting the user ends their tokens; administrators see and revoke every user's tokens from **Users**, but cannot create one for somebody else. See [Personal access tokens](api.md#personal-access-tokens).

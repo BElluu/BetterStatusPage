@@ -84,9 +84,6 @@ Every change a token makes is recorded in the audit log (**Administration → Au
 
 ## Personal access tokens
 
-> [!WARNING]
-> **Not released yet.** Personal access tokens are only in the `main` branch. To use it, build the image yourself from the `main` branch (see [Deployment](deployment.md)).
-
 An API token belongs to the installation. A **personal access token** (PAT) belongs to **one user**: it acts as that user, so it is the right credential for an AI agent connecting through [MCP](mcp.md), and anything else that works on a person's behalf. It starts with `bsppat_`; API tokens start with `bsp_`.
 
 Create one on the **Personal tokens** page, opened with the **MCP** button in **Settings** (administrators, operators and the branding role; a viewer cannot have one): **New token**, a **Name**, the **Permissions**, when it **Expires**, then [confirm who you are](users-and-roles.md#confirming-sensitive-actions) and copy it. It is shown once and only a hash is stored.

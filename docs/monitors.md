@@ -97,9 +97,6 @@ Fields the table does not name are not checked: the check reports a wrong value 
 
 ### Groups
 
-> [!WARNING]
-> **Not released yet.** This feature is not in a published release; to use it, build the image yourself from the `main` branch (see [Deployment](deployment.md)).
-
 Put a monitor in a **group** to keep a long list in order, for example one group per customer. In the
 monitor form the **Group** field takes a name (up to 60 characters) and suggests the groups already in
 use; leave it empty for no group. Once any monitor has a group, the monitor list shows one section per

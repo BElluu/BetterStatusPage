@@ -253,9 +253,6 @@ The components on the public page, grouped as they are there.
 
 ### ```GET /api/v1/public/badge.svg```
 
-> [!WARNING]
-> **Not released yet.** Badges are only in the `main` branch; build the image yourself from it (see [Deployment](deployment.md)).
-
 A small SVG badge with the overall page status (`operational`, `issues` or `maintenance`), for a README, a documentation site or a customer's intranet. `GET /api/v1/public/components/:id/badge.svg` does the same for one component or group of the public page, named by the `id` of [`components.json`](#get-apiv1publiccomponentsjson) (a group id such as `group:core` must be URL-encoded). An unknown id, or a monitor that is not on the page, answers `404`.
 
 ```html
